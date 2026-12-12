@@ -43,3 +43,9 @@ going_today.flag
 *.bak_*
 estimate_shikake.py
 publish_navi.py
+
+ghoul_cover_v1.txt
+backtest_navi.py
+
+# 2026-12-13 喰種ナビ判定切替の答え合わせ(一回きり・goraggio由来の履歴を読む)
+check_switch_1220.py
