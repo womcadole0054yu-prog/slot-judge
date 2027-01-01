@@ -337,28 +337,89 @@ try {
   .fl-verdict { margin-top: 12px; padding: 11px; text-align: center; font-size: 0.9em; letter-spacing: 1px; background: rgba(255,255,255,.04); color: var(--gray); }
   .fl-verdict.ok { color: var(--red); font-weight: 700; background: rgba(255,0,0,.08); }
   .fl-verdict.bad { color: #ffb300; }
+
+  /* ===== 片手で使うための整理（2027-01-01） ===== */
+  button, select, label, summary { touch-action: manipulation; }   /* 連打で画面が拡大しないように */
+  body { padding-bottom: 96px; }
+  #auth-bar { padding: 0 14px 0 0; min-height: 52px; gap: 10px; overflow: hidden; }
+  .logo { margin-right: auto; align-self: stretch; display: flex; align-items: center; gap: 7px; font-size: 1.15em; font-weight: 700; letter-spacing: 2px; white-space: nowrap; }
+  .logo span { align-self: stretch; display: flex; align-items: center; padding: 0 24px 0 16px; background: var(--red); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+  #auth-bar .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 30vw; color: #b5b5b5; }
+  .auth-btn { min-height: 36px; white-space: nowrap; }
+  .auth-btn.login { background: var(--dark4); }
+  .container { padding: 12px; }
+  .machine-select { margin-bottom: 8px; min-height: 50px; font-weight: 600; }
+  .field-entry-row { margin-bottom: 14px; }
+  .field-entry-btn, .field-entry-btn.primary { min-height: 44px; padding: 8px; background: var(--dark3); color: #cfcfcf; border: 1px solid var(--gray2); font-weight: 400; }
+  .hint-line { font-size: 0.8em; color: #a5a5a5; margin: 0 2px 8px; letter-spacing: .5px; }
+  .counter-list { background: var(--dark3); }
+  .crow { display: flex; align-items: center; gap: 6px; min-height: 62px; padding: 5px 6px 5px 12px; border-bottom: 1px solid #2b2b2b; }
+  .crow:last-child { border-bottom: none; }
+  .crow .cl { flex: 1; min-width: 0; font-size: 0.88em; line-height: 1.35; color: #e6e6e6; }
+  .crow .counter-val { flex: none; width: 54px; min-width: 0; font-size: 1.55em; padding: 3px 0; border-bottom: none; background: transparent; font-variant-numeric: tabular-nums; }
+  .crow .counter-val.zero { color: #8a8a8a; }
+  .crow .counter-btn { width: 44px; height: 52px; }
+  .crow .counter-btn.plus { width: 68px; font-size: 1.7em; }
+  .crow .counter-btn.minus { color: #bdbdbd; background: #2a2a2a; }
+  .crow .games-input { flex: 1; min-width: 0; width: 0; font-size: 1.5em; padding: 6px 0; }
+  .crow .counter-btn.games { width: 50px; font-size: 1em; letter-spacing: 0; }
+  .crow .counter-btn.games.minus { width: 46px; }
+  .crow.g .cl { flex: none; width: 74px; }
+  .help-btn { position: relative; width: 20px; height: 20px; font-size: 0.72em; background: #4a4a4a; }
+  .help-btn::after { content: ''; position: absolute; inset: -12px; }
+  .help-text { margin: 0; font-size: 0.82em; color: #cfcfcf; padding: 10px 12px; border-left: none; }
+  .evbox { margin-top: 12px; background: var(--dark3); }
+  .evbox summary { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 0 12px; cursor: pointer; list-style: none; font-size: 0.95em; font-weight: 600; }
+  .evbox summary::-webkit-details-marker { display: none; }
+  .evbox summary .n { margin-left: auto; font-size: 0.85em; font-weight: 400; color: #a5a5a5; }
+  .evbox summary .n.on { color: #fff; background: var(--red); padding: 2px 10px; }
+  .evbox summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid #a5a5a5; border-bottom: 2px solid #a5a5a5; transform: rotate(45deg); margin: -4px 4px 0 4px; }
+  .evbox[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .evl { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 7px 12px; border-top: 1px solid #2b2b2b; cursor: pointer; }
+  .evl input { width: 22px; height: 22px; accent-color: var(--red); flex: none; }
+  .evl .t { flex: 1; min-width: 0; font-size: 0.88em; line-height: 1.4; }
+  .evl .chip { flex: none; font-size: 0.78em; color: #cfcfcf; border: 1px solid #555; padding: 2px 8px; white-space: nowrap; }
+  .evl .chip.top { color: #fff; background: var(--red); border-color: var(--red); }
+  .evl:has(input:checked) { background: #2c1216; }
+  .foot-row { display: flex; gap: 8px; margin-top: 20px; }
+  .foot-row button { flex: 1; min-height: 44px; }
+  button.help-btn { margin-left: 5px; }
+  .foot-row .sub-btn.reset { color: #ff8a98; }
+  .sub-btn, .sub-btn.red { color: #cfcfcf; border-color: var(--gray2); letter-spacing: 1px; }
+  .foot-row .sub-btn.reset { flex: none; padding: 10px 16px; font-size: 0.8em; letter-spacing: 1px; background: transparent; border: 1px solid var(--gray2); }
+  .save-badge { position: absolute; }
+  #live-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: 12px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #161616; border-top: 2px solid var(--red); }
+  #live-bar[hidden] { display: none; }
+  #live-bar .lv-main { flex: none; }
+  #live-bar .lv-label { display: block; font-size: 0.72em; color: #b5b5b5; }
+  #live-bar b { display: block; font-size: 1.95em; line-height: 1.05; font-variant-numeric: tabular-nums; min-width: 2.3em; }
+  #live-bar .lv-sub { flex: 1; min-width: 0; font-size: 0.78em; line-height: 1.5; color: #cfcfcf; }
+  #live-bar button#calc-btn { flex: none; width: 108px; padding: 0; min-height: 52px; font-size: 1em; letter-spacing: 1px; }
+  #result { scroll-margin-top: 8px; }
+  .result-label, .reasons h3, .suggestions h3, .session-save h3 { font-size: 0.85em; letter-spacing: 1px; text-transform: none; }
+  .confidence { font-size: 0.85em; letter-spacing: .5px; color: #b5b5b5; }
+  .setting-label { width: 50px; white-space: nowrap; letter-spacing: 0; color: #b5b5b5; }
+  .setting-label.top { color: #fff; }
+  .reason-item { border-left: none; padding-left: 0; font-size: 0.85em; }
+  .sug-item { font-size: 0.85em; }
+  .close-result-btn { min-height: 44px; color: #b5b5b5; border-color: var(--gray2); }
+  .modal { z-index: 100; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 </style>
 </head>
 <body>
 
 <div id="auth-bar">
+  <h1 class="logo"><span>SLOT</span> JUDGE</h1>
   <span class="sync-badge" id="sync-badge"></span>
   <span class="user-name" id="user-name"></span>
-  <button class="auth-btn login" id="login-btn" onclick="signIn()" style="display:none">Google Login</button>
-  <button class="auth-btn logout" id="logout-btn" onclick="signOut()" style="display:none">Logout</button>
-</div>
-
-<div id="header">
-  <h1>SLOT <span>JUDGE</span></h1>
+  <button class="auth-btn login" id="login-btn" onclick="signIn()" style="display:none">ログイン</button>
+  <button class="auth-btn logout" id="logout-btn" onclick="signOut()" style="display:none">ログアウト</button>
 </div>
 
 <div class="container">
-  <div class="field-entry-row">
-    <button class="field-entry-btn primary" onclick="openFieldLog()">＋ 実戦メモ</button>
-    <button class="field-entry-btn" onclick="showFieldList()">メモ一覧</button>
-  </div>
   <select class="machine-select" id="machine-select" onchange="onMachineChange()">
-    <option value="">— SELECT MACHINE —</option>
+    <option value="">機種を選ぶ</option>
     <option value="tokyoghoul">L 東京喰種</option>
     <option value="kabaneri">スマスロ カバネリ2</option>
     <option value="valvrave">スマスロ ヴァルヴレイヴ2</option>
@@ -374,16 +435,27 @@ try {
     <option value="tokyorevengers">スマスロ 東京リベンジャーズ</option>
     <option value="rezero2">スマスロ リゼロ2</option>
   </select>
+  <div class="field-entry-row">
+    <button class="field-entry-btn primary" onclick="openFieldLog()">＋ 実戦メモ</button>
+    <button class="field-entry-btn" onclick="showFieldList()">メモ一覧</button>
+  </div>
   <div id="form-area"></div>
   <div id="result"></div>
+</div>
+
+<!-- いつも下に出ている答え（数えるたびに変わる） -->
+<div id="live-bar" hidden>
+  <div class="lv-main"><span class="lv-label">設定4以上</span><b id="lv-prob">–</b></div>
+  <div class="lv-sub" id="lv-sub"></div>
+  <button type="button" id="calc-btn" onclick="calculate(currentMachine)">くわしく</button>
 </div>
 
 <!-- 履歴モーダル -->
 <div id="history-modal" class="modal">
   <div class="modal-inner">
     <div class="modal-header">
-      <h2>Session History</h2>
-      <button class="modal-close" onclick="closeModal('history-modal')">CLOSE</button>
+      <h2>記録</h2>
+      <button class="modal-close" onclick="closeModal('history-modal')">閉じる</button>
     </div>
     <div class="filter-row" id="store-filters"></div>
     <div id="history-list"></div>
@@ -394,8 +466,8 @@ try {
 <div id="stats-modal" class="modal">
   <div class="modal-inner">
     <div class="modal-header">
-      <h2>Statistics</h2>
-      <button class="modal-close" onclick="closeModal('stats-modal')">CLOSE</button>
+      <h2>集計</h2>
+      <button class="modal-close" onclick="closeModal('stats-modal')">閉じる</button>
     </div>
     <div id="stats-content"></div>
   </div>
@@ -406,7 +478,7 @@ try {
   <div class="modal-inner">
     <div class="modal-header">
       <h2>実戦メモ</h2>
-      <button class="modal-close" onclick="closeModal('field-modal')">CLOSE</button>
+      <button class="modal-close" onclick="closeModal('field-modal')">閉じる</button>
     </div>
     <div id="field-form"></div>
   </div>
@@ -417,7 +489,7 @@ try {
   <div class="modal-inner">
     <div class="modal-header">
       <h2>実戦メモ一覧</h2>
-      <button class="modal-close" onclick="closeModal('field-list-modal')">CLOSE</button>
+      <button class="modal-close" onclick="closeModal('field-list-modal')">閉じる</button>
     </div>
     <div id="field-list"></div>
   </div>
@@ -792,7 +864,7 @@ let currentMachine = "";
 function onMachineChange() {
   currentMachine = document.getElementById("machine-select").value;
   document.getElementById("result").style.display = "none";
-  if (!currentMachine) { document.getElementById("form-area").innerHTML = ""; return; }
+  if (!currentMachine) { document.getElementById("form-area").innerHTML = ""; updateLive(); return; }
   renderForm(currentMachine);
   if (currentUser) syncFromFirestore(currentMachine);
 }
@@ -800,66 +872,73 @@ function onMachineChange() {
 function renderForm(machine) {
   const m = MACHINES[machine];
   const counts = loadCounts(machine);
-  let html = `<div class="section-label">Data Input</div>`;
+  let html = `<div class="hint-line">${m.fields.some(f => f.note) ? 'その場で数えた分だけ押す。無ければ0のまま。' : 'その場で数えた分だけ押す。'}</div><div class="counter-list">`;
 
   for (const f of m.fields) {
     const val = counts[f.key] !== undefined ? counts[f.key] : 0;
     const helpId = `help_${machine}_${f.key}`;
-    const helpBtn = f.help ? `<button class="help-btn" ontouchstart="" onclick="toggleHelp('${helpId}')">?</button>` : "";
-    const helpText = f.help ? `<div class="help-text" id="${helpId}" style="display:none">${f.help}</div>` : "";
+    const helpBtn = f.help ? `<button class="help-btn" ontouchstart="" aria-label="${f.label}の説明" onclick="toggleHelp('${helpId}')">?</button>` : "";
+    const note = f.note && f.note !== 'なければ0のまま' ? `<div class="counter-note" style="color:#a5a5a5">${f.note}</div>` : "";
+    const btn = (d, cls, t) => `<button class="counter-btn ${cls}" ontouchstart="" aria-label="${f.label} ${d > 0 ? '+' : ''}${d}" onclick="adjustCount('${machine}','${f.key}',${d})">${t}</button>`;
     if (f.type === "games") {
-      html += `<div class="counter-group">
-        <div class="counter-label">${f.label}${helpBtn}</div>
-        ${helpText}
-        <div class="counter-row">
-          <button class="counter-btn minus games" ontouchstart="" onclick="adjustCount('${machine}','${f.key}',-10)">－10</button>
-          <input class="games-input" id="field-${f.key}" type="number" min="0" value="${val}" inputmode="numeric" onchange="onGamesInput('${machine}','${f.key}',this.value)">
-          <button class="counter-btn plus games" ontouchstart="" onclick="adjustCount('${machine}','${f.key}',10)">＋10</button>
-        </div>
-        ${f.note ? `<div class="counter-note">${f.note}</div>` : ""}
-      </div>`;
+      html += `<div class="crow g"><div class="cl">${f.label}${helpBtn}${note}</div>${btn(-10, 'minus games', '－10')}`
+        + `<input class="games-input" id="field-${f.key}" type="number" min="0" value="${val}" inputmode="numeric" aria-label="${f.label}" onfocus="this.select()" onchange="onGamesInput('${machine}','${f.key}',this.value)">`
+        + `${btn(10, 'plus games', '＋10')}${btn(100, 'plus games', '＋100')}</div>`;
     } else {
-      html += `<div class="counter-group">
-        <div class="counter-label">${f.label}${helpBtn}</div>
-        ${helpText}
-        <div class="counter-row">
-          <button class="counter-btn minus" ontouchstart="" onclick="adjustCount('${machine}','${f.key}',-1)">－</button>
-          <div class="counter-val" id="field-${f.key}">${val}</div>
-          <button class="counter-btn plus" ontouchstart="" onclick="adjustCount('${machine}','${f.key}',1)">＋</button>
-        </div>
-        ${f.note ? `<div class="counter-note">${f.note}</div>` : ""}
-      </div>`;
+      html += `<div class="crow"><div class="cl">${f.label.replace(/ ?回数$/, '')}${helpBtn}${note}</div>${btn(-1, 'minus', '－')}`
+        + `<div class="counter-val${val ? '' : ' zero'}" id="field-${f.key}">${val}</div>${btn(1, 'plus', '＋')}</div>`;
     }
+    if (f.help) html += `<div class="help-text" id="${helpId}" style="display:none">${f.help}</div>`;
   }
+  html += '</div>';
 
   if (m.EVENTS && Object.keys(m.EVENTS).length > 0) {
     const savedEvents = counts._events || [];
-    html += `<div class="events-section">
-      <label class="main">Confirmed Events</label>`;
+    html += `<details class="evbox" ${EVOPEN ? 'open' : ''} ontoggle="EVOPEN=this.open"><summary>出た示唆を選ぶ<span class="n" id="ev-count"></span></summary>`;
     for (const ev of Object.keys(m.EVENTS)) {
       const checked = savedEvents.includes(ev) ? "checked" : "";
-      html += `<div class="event-item">
-        <input type="checkbox" id="ev-${ev}" value="${ev}" ${checked} onchange="saveEvents('${machine}')">
-        <span>${ev} <span style="color:var(--gray2)">→ 設定${m.EVENTS[ev].join("/")}</span></span>
-      </div>`;
+      const c = settingChip(m, m.EVENTS[ev]);
+      html += `<label class="evl"><input type="checkbox" id="ev-${ev}" value="${ev}" ${checked} onchange="saveEvents('${machine}')">
+        <span class="t">${ev}</span><span class="chip${m.EVENTS[ev].length === 1 ? ' top' : ''}">${c}</span></label>`;
     }
-    html += `</div>`;
+    html += `</details>`;
   }
 
-  html += `<div class="btn-row">
-    <button id="calc-btn" onclick="calculate('${machine}')">JUDGE</button>
-    <button id="reset-count-btn" onclick="resetCounts('${machine}')">RESET</button>
-  </div>`;
-  html += `<div class="save-badge" id="save-badge"></div>`;
-
-  if (currentUser) {
-    html += `<div class="sub-btn-row">
-      <button class="sub-btn red" onclick="showHistory()">HISTORY</button>
-      <button class="sub-btn" onclick="showStats()">STATS</button>
-    </div>`;
-  }
+  html += `<div class="foot-row">${currentUser ? '<button class="sub-btn" onclick="showHistory()">記録</button><button class="sub-btn" onclick="showStats()">集計</button>' : ''}
+    <button class="sub-btn reset" id="reset-count-btn" onclick="resetCounts('${machine}')">数を全部消す</button></div>`;
+  html += `<div class="save-badge" id="save-badge" hidden></div>`;
 
   document.getElementById("form-area").innerHTML = html;
+  updateLive();
+}
+let EVOPEN = false;
+// 示唆がどの設定を指すかを短く
+function settingChip(m, ok) {
+  const S = m.settings, no = S.filter(s => !ok.includes(s)), lo = Math.min(...ok);
+  if (ok.length === 1) return `設定${ok[0]}`;
+  if (S.every(s => ok.includes(s) === (s >= lo))) return `${lo}以上`;
+  if (no.length === 1) return `${no[0]}を否定`;
+  return `設定${ok.join('/')}`;
+}
+// 下の帯：数えるたびに、今の答えをその場で出す（計算は「くわしく」と同じもの）
+function judgeNow(machine) {
+  const m = MACHINES[machine], counts = loadCounts(machine), data = {};
+  for (const f of m.fields) { const v = counts[f.key]; if (v !== undefined) data[f.key] = v; }
+  data.events = counts._events || [];
+  const r = calcBayesian(machine, data);
+  return { m, data, ...r, highProb: m.settings.filter(s => s >= 4).reduce((a, s) => a + (r.probs[s] || 0), 0) };
+}
+function updateLive() {
+  const bar = document.getElementById('live-bar');
+  bar.hidden = !currentMachine;
+  if (!currentMachine) return;
+  const j = judgeNow(currentMachine), g = j.data.games || 0, nEv = j.data.events.length, n = document.getElementById('ev-count');
+  if (n) { n.textContent = nEv ? `${nEv}個` : `${Object.keys(j.m.EVENTS || {}).length}種類`; n.classList.toggle('on', nEv > 0); }
+  const pv = j.m.settings.map(s => j.probs[s]), ready = nEv > 0 || pv.some(p => Math.abs(p - pv[0]) > 1e-9 || !isFinite(p));   // まだ何も手がかりが無いときは数字を出さない
+  document.getElementById('lv-prob').textContent = ready && isFinite(j.highProb) ? Math.round(j.highProb * 100) + '%' : '–';
+  const top = j.m.settings.slice().sort((a, b) => j.probs[b] - j.probs[a])[0];
+  document.getElementById('lv-sub').innerHTML = !ready ? (g > 0 ? 'ATなどを数えると<br>ここに答えが出る' : 'ゲーム数を入れると<br>ここに答えが出る')
+    : !isFinite(j.highProb) ? '数が合っていないかも' : `いちばん近い：設定${top}<br>${g < 300 ? 'まだ回転が少ない' : g < 600 ? '目安にはなる' : '回転は十分'}`;
 }
 
 function adjustCount(machine, key, delta) {
@@ -867,13 +946,15 @@ function adjustCount(machine, key, delta) {
   counts[key] = Math.max(0, (counts[key] || 0) + delta);
   saveCounts(machine, counts);
   const el = document.getElementById(`field-${key}`);
-  if (el) { if (el.tagName === "INPUT") el.value = counts[key]; else el.textContent = counts[key]; }
+  if (el) { if (el.tagName === "INPUT") el.value = counts[key]; else { el.textContent = counts[key]; el.classList.toggle("zero", !counts[key]); } }
+  updateLive();
   showSaveBadge();
 }
 function onGamesInput(machine, key, val) {
   const counts = loadCounts(machine);
   counts[key] = Math.max(0, parseInt(val) || 0);
   saveCounts(machine, counts);
+  updateLive();
   showSaveBadge();
 }
 function saveEvents(machine) {
@@ -881,9 +962,11 @@ function saveEvents(machine) {
   const m = MACHINES[machine];
   counts._events = Object.keys(m.EVENTS).filter(ev => { const cb = document.getElementById(`ev-${ev}`); return cb && cb.checked; });
   saveCounts(machine, counts);
+  updateLive();
   showSaveBadge();
 }
 function showSaveBadge() {
+  document.getElementById("result").style.display = "none";   // 数が変わったら古い結果は閉じる（今の答えは下の帯）
   const badge = document.getElementById("save-badge");
   if (!badge) return;
   badge.textContent = "■ SAVED";
@@ -914,47 +997,47 @@ function renderResult(m, probs, reasons, suggestions, games, highProb) {
   const S = m.settings.slice().sort((a,b)=>a-b);
   const sorted = S.slice().sort((a,b) => probs[b]-probs[a]);
   const best = sorted[0];
-  const confidence = games < 300 ? "LOW  ( < 300G )" : games < 600 ? "MID  ( 300-599G )" : "HIGH  ( 600G+ )";
+  const confidence = games < 300 ? "低い（300G未満）" : games < 600 ? "ふつう（300〜599G）" : "高い（600G以上）";
 
   let html = `<div class="result-header">
-    <div class="result-label">High Setting Probability</div>
+    <div class="result-label">設定4以上の確率</div>
     <div class="high-prob"><span>${(highProb*100).toFixed(0)}</span>%</div>
-    <div class="confidence">CONFIDENCE : ${confidence}</div>
+    <div class="confidence">信頼度：${confidence}</div>
   </div>`;
 
   for (const s of sorted) {
     const p = probs[s] || 0;
     const barClass = p > 0.25 ? "high" : p > 0.12 ? "mid" : "";
     html += `<div class="setting-row">
-      <div class="setting-label ${s===best?"top":""}">${s===best?"▶":""} 設定${s}</div>
+      <div class="setting-label ${s===best?"top":""}">設定${s}</div>
       <div class="bar-wrap"><div class="bar ${barClass}" style="width:${Math.min(p*100,100)}%"></div></div>
       <div class="pct">${(p*100).toFixed(1)}%</div>
     </div>`;
   }
 
   if (reasons.length > 0) {
-    html += `<div class="reasons"><h3>Evidence</h3>`;
+    html += `<div class="reasons"><h3>使った数字</h3>`;
     for (const r of reasons) html += `<div class="reason-item">${r}</div>`;
     html += `</div>`;
   }
   if (suggestions.length > 0) {
-    html += `<div class="suggestions"><h3>Next Actions</h3>`;
-    for (const sg of suggestions) html += `<div class="sug-item">▷ ${sg}</div>`;
+    html += `<div class="suggestions"><h3>これも数えるともっと正確</h3>`;
+    for (const sg of suggestions) html += `<div class="sug-item">${sg}</div>`;
     html += `</div>`;
   }
 
   if (currentUser) {
     html += `<div class="session-save">
-      <h3>Save Session</h3>
+      <h3>この台を記録する</h3>
       <input class="session-input" id="session-store" type="text" placeholder="店舗名（例: ピーアーク北綾瀬）">
       <input class="session-input" id="session-daiban" type="text" placeholder="台番（例: 42番）" inputmode="numeric">
       <input class="session-input" id="session-memo" type="text" placeholder="メモ（任意）">
-      <button class="save-session-btn" onclick="saveSession('${currentMachine}', ${(highProb*100).toFixed(0)})">RECORD SESSION</button>
+      <button class="save-session-btn" onclick="saveSession('${currentMachine}', ${(highProb*100).toFixed(0)})">記録する</button>
       <div class="saved-msg" id="saved-msg"></div>
     </div>`;
   }
 
-  html += `<button class="close-result-btn" onclick="document.getElementById('result').style.display='none'">CLOSE</button>`;
+  html += `<button class="close-result-btn" onclick="document.getElementById('result').style.display='none'">結果を閉じる</button>`;
 
   const el = document.getElementById("result");
   el.innerHTML = html;
@@ -980,7 +1063,7 @@ async function saveSession(machine, highProb) {
       date: new Date().toLocaleDateString('ja-JP')
     });
     const msg = document.getElementById('saved-msg');
-    if (msg) msg.textContent = '■ SESSION RECORDED';
+    if (msg) msg.textContent = '記録した';
   } catch(e) {
     const msg = document.getElementById('saved-msg');
     if (msg) msg.textContent = 'ERROR: ' + e.message;
