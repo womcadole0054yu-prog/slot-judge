@@ -405,6 +405,17 @@ try {
   .close-result-btn { min-height: 44px; color: #b5b5b5; border-color: var(--gray2); }
   .modal { z-index: 100; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+
+  /* 更新ボタン（2027-01-02） */
+  #auth-bar { padding-right: 4px; }
+  #re-btn { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; }
+  #re-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 429px) { #auth-bar { gap: 6px; } #auth-bar .user-name { display: none; } }      /* 名前は1文字しか入らないので出さない */
+  @media (max-width: 374px) { .logo { font-size: .95em; letter-spacing: 1px; gap: 4px; } .logo span { padding: 0 20px 0 10px; } .auth-btn { padding: 6px 12px; letter-spacing: 0; } }
+  #re-btn:active, #re-btn.on { color: #b5b5b5; }
+  #re-msg { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); max-width: 576px; margin: 0 auto; padding: 13px 14px; background: #fff; color: #111; font-size: 0.95em; font-weight: 600; line-height: 1.5; text-align: center; }
+  #re-msg[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) { #re-btn.on svg { animation: re-turn .9s linear infinite; } @keyframes re-turn { to { transform: rotate(360deg); } } }
 </style>
 </head>
 <body>
@@ -415,7 +426,9 @@ try {
   <span class="user-name" id="user-name"></span>
   <button class="auth-btn login" id="login-btn" onclick="signIn()" style="display:none">ログイン</button>
   <button class="auth-btn logout" id="logout-btn" onclick="signOut()" style="display:none">ログアウト</button>
+  <button type="button" id="re-btn" aria-label="更新" onclick="refreshApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3.5v4.7h-4.7"/></svg></button>
 </div>
+<div id="re-msg" role="status" hidden></div>
 
 <div class="container">
   <select class="machine-select" id="machine-select" onchange="onMachineChange()">
@@ -519,6 +532,7 @@ auth.onAuthStateChanged(user => {
   currentUser = user;
   updateAuthUI();
   if (user && currentMachine) syncFromFirestore(currentMachine);
+  if (user) restoreResult();
 });
 
 function updateAuthUI() {
@@ -670,19 +684,34 @@ function storageKey(machine) { return `slot_judge_${machine}`; }
 function loadCountsLocal(machine) { try { return JSON.parse(localStorage.getItem(storageKey(machine)) || "{}"); } catch(e) { return {}; } }
 function saveCountsLocal(machine, counts) { localStorage.setItem(storageKey(machine), JSON.stringify(counts)); }
 function loadCounts(machine) { return loadCountsLocal(machine); }
+// 未送信の印。クラウドに届いたら消える。印がある機種は、この端末の数を正とする（2027-01-02）
+function dirtyKey(machine) { return `slot_judge_unsent_${machine}`; }
+function isDirty(machine) { return localStorage.getItem(dirtyKey(machine)) !== null; }
+let EDITS = 0;
+function markDirty(machine) { EDITS++; localStorage.setItem(dirtyKey(machine), `${Date.now()}-${EDITS}`); }
+function pushCounts(machine) {
+  if (!currentUser) return;
+  const token = localStorage.getItem(dirtyKey(machine)), local = localStorage.getItem(storageKey(machine));
+  const doc = db.collection('users').doc(currentUser.uid).collection('machine_counts').doc(machine);
+  (local === null ? doc.delete() : doc.set(JSON.parse(local))).then(() => {
+    if (localStorage.getItem(dirtyKey(machine)) === token) localStorage.removeItem(dirtyKey(machine));   // 送った後にまた数えていたら残す
+    showSyncBadge('SYNCED');
+  }).catch(() => showSyncBadge('OFFLINE'));
+}
 function saveCounts(machine, counts) {
   saveCountsLocal(machine, counts);
-  if (currentUser) {
-    db.collection('users').doc(currentUser.uid).collection('machine_counts').doc(machine)
-      .set(counts).then(() => showSyncBadge('SYNCED')).catch(() => showSyncBadge('OFFLINE'));
-  }
+  markDirty(machine);
+  pushCounts(machine);
 }
 async function syncFromFirestore(machine) {
   if (!currentUser) return;
+  if (isDirty(machine)) { pushCounts(machine); return; }
   showSyncBadge('SYNCING...');
+  const before = EDITS;
   try {
     const snap = await db.collection('users').doc(currentUser.uid).collection('machine_counts').doc(machine).get();
-    if (snap.exists) { saveCountsLocal(machine, snap.data()); renderForm(machine); }
+    if (EDITS !== before || isDirty(machine)) return;      // 取りに行っている間に数えた → そちらが新しい
+    if (snap.exists) { saveCountsLocal(machine, snap.data()); if (machine === currentMachine) renderForm(machine); }
     showSyncBadge('SYNCED');
   } catch(e) { showSyncBadge('OFFLINE'); }
 }
@@ -882,7 +911,7 @@ function renderForm(machine) {
     const btn = (d, cls, t) => `<button class="counter-btn ${cls}" ontouchstart="" aria-label="${f.label} ${d > 0 ? '+' : ''}${d}" onclick="adjustCount('${machine}','${f.key}',${d})">${t}</button>`;
     if (f.type === "games") {
       html += `<div class="crow g"><div class="cl">${f.label}${helpBtn}${note}</div>${btn(-10, 'minus games', '－10')}`
-        + `<input class="games-input" id="field-${f.key}" type="number" min="0" value="${val}" inputmode="numeric" aria-label="${f.label}" onfocus="this.select()" onchange="onGamesInput('${machine}','${f.key}',this.value)">`
+        + `<input class="games-input" id="field-${f.key}" type="number" min="0" value="${val}" inputmode="numeric" aria-label="${f.label}" onfocus="this.select()" oninput="onGamesTyping('${machine}','${f.key}',this.value)" onchange="onGamesInput('${machine}','${f.key}',this.value)">`
         + `${btn(10, 'plus games', '＋10')}${btn(100, 'plus games', '＋100')}</div>`;
     } else {
       html += `<div class="crow"><div class="cl">${f.label.replace(/ ?回数$/, '')}${helpBtn}${note}</div>${btn(-1, 'minus', '－')}`
@@ -950,6 +979,12 @@ function adjustCount(machine, key, delta) {
   updateLive();
   showSaveBadge();
 }
+function onGamesTyping(machine, key, val) {
+  const counts = loadCounts(machine);
+  counts[key] = Math.max(0, parseInt(val) || 0);
+  saveCountsLocal(machine, counts);
+  markDirty(machine);
+}
 function onGamesInput(machine, key, val) {
   const counts = loadCounts(machine);
   counts[key] = Math.max(0, parseInt(val) || 0);
@@ -976,7 +1011,8 @@ function showSaveBadge() {
 function resetCounts(machine) {
   if (!confirm("カウントをリセットしますか？")) return;
   localStorage.removeItem(storageKey(machine));
-  if (currentUser) db.collection('users').doc(currentUser.uid).collection('machine_counts').doc(machine).delete().catch(()=>{});
+  markDirty(machine);
+  pushCounts(machine);
   renderForm(machine);
   document.getElementById("result").style.display = "none";
 }
@@ -1052,6 +1088,7 @@ async function saveSession(machine, highProb) {
   const daiban = document.getElementById('session-daiban').value.trim();
   const memo   = document.getElementById('session-memo').value.trim();
   const counts = loadCounts(machine);
+  SENDING++;
   try {
     await db.collection('users').doc(currentUser.uid).collection('sessions').add({
       machine, machineName: MACHINES[machine].name,
@@ -1067,7 +1104,7 @@ async function saveSession(machine, highProb) {
   } catch(e) {
     const msg = document.getElementById('saved-msg');
     if (msg) msg.textContent = 'ERROR: ' + e.message;
-  }
+  } finally { SENDING--; }
 }
 
 // ========== 履歴 ==========
@@ -1296,6 +1333,7 @@ async function saveFieldLog() {
     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     imported: false,
   };
+  SENDING++;
   try {
     msg.textContent = '保存中…';
     await db.collection('field_reports').add(rec);
@@ -1303,7 +1341,7 @@ async function saveFieldLog() {
     setTimeout(() => closeModal('field-modal'), 1200);
   } catch (e) {
     msg.textContent = 'ERROR: ' + e.message;
-  }
+  } finally { SENDING--; }
 }
 
 async function showFieldList() {
@@ -1330,6 +1368,90 @@ async function showFieldList() {
     el.innerHTML = `<div class="no-history">ERROR: ${e.message}</div>`;
   }
 }
+
+// ========== 更新ボタン（2027-01-02） ==========
+// 読み直す前に今の画面を控え、読み直した後に同じ所へ戻す。スマホがアプリを裏で閉じたときも同じ控えで戻る。
+// つながらないときは読み直さない（圏外で読み直すと、画面そのものが開かなくなることがある）
+const VIEW_KEY = 'slot_judge_view', VIEW_KEEP = 12 * 3600e3;
+let SENDING = 0, WAIT_RESULT = null;
+
+function fieldsIn(sel) {
+  const o = {};
+  document.querySelectorAll(sel + ' input[id], ' + sel + ' select[id]').forEach(e => { o[e.id] = e.value; });
+  return o;
+}
+function saveView(pressed) {
+  const shown = id => document.getElementById(id).style.display === 'block', text = id => (document.getElementById(id) || {}).textContent || '';
+  const v = { at: Date.now(), pressed: !!pressed, machine: currentMachine, y: window.scrollY, ev: EVOPEN };
+  if (currentMachine && shown('result')) v.result = WAIT_RESULT || (text('saved-msg') === '記録した' ? {} : fieldsIn('#result'));   // 記録ずみの内容は戻さない（二重に記録しないため）
+  if (shown('field-modal') && !text('fl-msg').startsWith('■')) v.memo = { f: fieldsIn('#field-form'), ev: fieldSelectedEvents(), y: document.getElementById('field-modal').scrollTop };
+  try { localStorage.setItem(VIEW_KEY, JSON.stringify(v)); return true; } catch (e) { return false; }
+}
+function fillIn(o) { for (const id in o) { const e = document.getElementById(id); if (e) e.value = o[id]; } }
+function restoreResult() {
+  if (!WAIT_RESULT || !currentMachine || !currentUser) return;
+  const o = WAIT_RESULT, y = window.scrollY;
+  WAIT_RESULT = null;
+  if (document.getElementById('result').style.display !== 'block') return;
+  calculate(currentMachine); fillIn(o); window.scrollTo({ top: y, behavior: 'instant' });
+}
+function restoreView() {
+  let v;
+  try { v = JSON.parse(localStorage.getItem(VIEW_KEY)); } catch (e) {}
+  if (!v || !(Date.now() - v.at < VIEW_KEEP)) return;
+  if (MACHINES[v.machine]) {
+    EVOPEN = !!v.ev;
+    document.getElementById('machine-select').value = v.machine;
+    onMachineChange();
+    if (v.result) { calculate(v.machine); WAIT_RESULT = v.result; restoreResult(); }
+  }
+  if (v.memo) {
+    openFieldLog();
+    fillIn({ 'fl-machine': v.memo.f['fl-machine'] }); renderFieldEvents();
+    fillIn(v.memo.f);
+    document.querySelectorAll('#fl-events input').forEach(e => { e.checked = v.memo.ev.includes(e.value); });
+    updateFieldVerdict();
+    document.getElementById('field-modal').scrollTop = v.memo.y;
+  }
+  window.scrollTo({ top: v.y, behavior: 'instant' });
+  if (v.pressed) {
+    const d = new Date();
+    sayRe(`更新した ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`);
+    saveView(false);
+  }
+}
+function sayRe(t) {
+  const el = document.getElementById('re-msg');
+  el.textContent = t; el.hidden = false;
+  clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 4000);
+}
+// 読み直しても開けるか。HEAD はサービスワーカーの控えを通らないので、圏外なら必ず失敗する
+async function canReload() {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try {
+    const head = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store', signal: c.signal });
+    if (!head.ok) return false;
+    const page = await fetch(location.pathname, { cache: 'reload', signal: c.signal });
+    if (!page.ok || !(await page.text()).includes('id="machine-select"')) return false;      // 店のWi-Fiのログイン画面などは通さない
+    await Promise.all([...document.querySelectorAll('script[src]')].map(e => fetch(e.src, { mode: 'no-cors', signal: c.signal })));
+    return true;
+  } catch (e) { return false; } finally { clearTimeout(t); }
+}
+async function refreshApp() {
+  const b = document.getElementById('re-btn');
+  if (b.classList.contains('on')) return;
+  if (document.activeElement) document.activeElement.blur();      // 打っている途中の数を確定させる
+  b.classList.add('on');
+  const ok = await canReload();
+  for (let i = 0; ok && SENDING && i < 50; i++) await new Promise(r => setTimeout(r, 100));
+  const no = !ok ? 'つながらない。今の画面のまま' : SENDING ? '記録を送っている途中。少し待ってからもう一度' : !saveView(true) ? '控えを残せないので更新しなかった' : '';
+  if (no) { b.classList.remove('on'); sayRe(no); return; }
+  location.reload();
+}
+function leaving() { if (!document.getElementById('re-btn').classList.contains('on')) saveView(false); }      // 更新ボタンの控えは上書きしない
+window.addEventListener('pagehide', leaving);
+document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); });
+restoreView();
 </script>
 </body>
 </html>
